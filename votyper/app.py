@@ -12,6 +12,7 @@ from .hotkeys import HotkeyMatcher
 from .idle import IdleTimer
 from .keyboard import Keyboard, KeyListener
 from .live_typer import LiveTyper
+from .shortcut import GlobalShortcut
 from .logs import log, setup as setup_logging
 from .meeting import Meeting
 from .sounds import play_start, play_stop
@@ -32,6 +33,8 @@ class App:
         self.ui = UI()
         self.keyboard, self.listener, self.tray = Keyboard(), KeyListener(), Tray()
         self.matcher = HotkeyMatcher()
+        self.shortcut = GlobalShortcut()
+        self._desktop_hotkey = False        # True when the desktop handles the hotkey
         self.typer = LiveTyper(self.keyboard)
         self.dictation = Dictation(self._heard)
         self.meeting = Meeting()
@@ -39,8 +42,10 @@ class App:
         self.idle = IdleTimer(IDLE_UNLOAD_SECONDS, self._unload_model)
 
     def run(self) -> None:
-        self._bind_hotkey()
-        self.listener.start(self.matcher.feed)
+        self._desktop_hotkey = self.shortcut.start(self.toggle, self.hotkey)
+        if not self._desktop_hotkey:        # no portal: read /dev/input ourselves
+            self._bind_hotkey()
+            self.listener.start(self.matcher.feed)
         self.tray.start(lambda: self.ui.post(self.show_settings))
         self._set_state("loading")
         threading.Thread(target=self._load_model, daemon=True).start()
@@ -176,6 +181,10 @@ class App:
         threading.Thread(target=self.toggle_meeting, daemon=True).start()
 
     def _record_hotkey(self, done) -> None:
+        if self._desktop_hotkey:            # the desktop owns the key: it has the settings page
+            threading.Thread(target=self.shortcut.configure, daemon=True).start()
+            done(None)
+            return
         def got(hotkey: Hotkey) -> None:
             self.hotkey = hotkey
             self._bind_hotkey()
@@ -187,6 +196,7 @@ class App:
     def _shutdown(self) -> None:
         self.idle.cancel()
         self.blinker.stop()
+        self.shortcut.close()
         self.listener.close()
         self.tray.close()
         self.dictation.close()              # also releases the mic if listening

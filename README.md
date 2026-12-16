@@ -45,7 +45,10 @@ curl -fsSL https://raw.githubusercontent.com/kumarasinghe/votyper/main/scripts/i
    blinks. Speak, and your words are typed as you talk.
 3. Press **Ctrl+Space** again to stop.
 
-To change the hotkey, **click the tray icon** and press **Change hotkey…**.
+To change the hotkey, **click the tray icon** and press **Change hotkey…**. On desktops with a
+global-shortcut portal (KDE, GNOME), the desktop owns the hotkey, so this button opens the
+desktop's shortcut settings; it works with any keyboard, including Bluetooth ones that reconnect.
+On other desktops Votyper reads the keyboard directly.
 
 ### Meeting mode
 
@@ -82,8 +85,8 @@ curl -fsSL https://raw.githubusercontent.com/kumarasinghe/votyper/main/scripts/i
 
 Read the log: `~/.local/state/votyper/votyper.log`
 
-**Good to know:** the hotkey is also seen by the app you are typing in, so choose keys
-that app ignores. Typing assumes a US keyboard layout and skips characters outside
+**Good to know:** when Votyper reads the keyboard directly, the hotkey is also seen by the
+app you are typing in, so choose keys that app ignores. Typing assumes a US keyboard layout and skips characters outside
 plain ASCII.
 
 ## License

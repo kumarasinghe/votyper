@@ -91,7 +91,7 @@ class AppMeetingTest(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         for name in ("UI", "Keyboard", "KeyListener", "Tray", "Dictation", "IdleTimer",
-                     "Blinker", "play_start", "play_stop"):
+                     "Blinker", "GlobalShortcut", "play_start", "play_stop"):
             patcher = mock.patch(f"votyper.app.{name}")
             patcher.start()
             self.addCleanup(patcher.stop)

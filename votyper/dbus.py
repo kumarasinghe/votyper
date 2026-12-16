@@ -118,8 +118,9 @@ F_PATH, F_IFACE, F_MEMBER, F_ERRNAME, F_REPLY, F_DEST, F_SENDER, F_SIG = range(1
 class Bus:
     """Just enough D-Bus: connect, call methods, send signals, serve a few calls."""
 
-    def __init__(self, on_call):
+    def __init__(self, on_call, on_signal=None):
         self._on_call = on_call                 # (msg) -> (sig, values) or raises
+        self._on_signal = on_signal             # (msg) for every signal we subscribed to
         self._serial = 0
         self._wlock = threading.Lock()
         addr = os.environ.get("DBUS_SESSION_BUS_ADDRESS", "")
@@ -199,7 +200,10 @@ class Bus:
                              (F_MEMBER, "s", member)], sig, body)
 
     def dispatch(self, msg) -> None:
-        """Answer a method call aimed at us; ignore everything else."""
+        """Answer a method call aimed at us; pass signals on; ignore everything else."""
+        if msg["type"] == SIGNAL and self._on_signal:
+            self._on_signal(msg)
+            return
         if msg["type"] != CALL:
             return
         f = msg["fields"]
